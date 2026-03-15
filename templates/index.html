@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurant Query Answering and Recommendation System</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=2">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="hero">
+            <div class="hero-content">
+                <h1>Restaurant Query Answering and Recommendation System</h1>
+                <p class="subtitle">
+                    Academic demo web application for multilingual restaurant search and recommendation
+                    using the Wongnai Review Dataset.
+                </p>
+
+                <div class="example-box">
+                    <span class="example-title">Example queries:</span>
+                    <div class="example-list">
+                        <span>ร้านอาหารจีน</span>
+                        <span>Japanese ramen in Chiang Mai</span>
+                        <span>คาเฟ่บรรยากาศดี ราคาไม่แรง</span>
+                        <span>Thai-style seafood near Pattaya beach</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="search-panel">
+                <form action="/" method="post" class="search-form">
+                    <div class="form-group">
+                        <label for="query">Restaurant Query</label>
+                        <input
+                            type="text"
+                            id="query"
+                            name="query"
+                            placeholder="Type Thai, English, or mixed Thai-English query..."
+                            value="{{ query }}"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group topk-group">
+                            <label for="top_k">Top K Results</label>
+                            <select id="top_k" name="top_k">
+                                <option value="1" {% if top_k == 1 %}selected{% endif %}>1</option>
+                                <option value="3" {% if top_k == 3 %}selected{% endif %}>3</option>
+                                <option value="5" {% if top_k == 5 %}selected{% endif %}>5</option>
+                                <option value="10" {% if top_k == 10 %}selected{% endif %}>10</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group button-group">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="search-btn">Search</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            {% if searched %}
+                <section class="result-summary">
+                    <h2>Search Summary</h2>
+                    <p><strong>User Query:</strong> {{ query }}</p>
+                    <p><strong>Requested Top K:</strong> {{ top_k }}</p>
+                </section>
+            {% endif %}
+
+            {% if error %}
+                <section class="message-box error-box">
+                    <h3>Something went wrong</h3>
+                    <p>{{ error }}</p>
+                </section>
+            {% endif %}
+
+            {% if searched and not error and results|length == 0 %}
+                <section class="message-box empty-box">
+                    <h3>No matching restaurant found</h3>
+                    <p>
+                        Sorry, the system could not find relevant restaurants for this query.
+                        Please try another query with different cuisine, location, or price terms.
+                    </p>
+                </section>
+            {% endif %}
+
+            {% if results and results|length > 0 %}
+                <section class="results-section">
+                    <h2>Recommended Restaurants</h2>
+
+                    <div class="cards">
+                        {% for item in results %}
+                            <article class="result-card">
+                                <div class="card-header">
+                                    <h3 class="restaurant-name">{{ item.name }}</h3>
+                                    <div class="rating-badge">
+                                        ⭐ {{ "%.1f"|format(item.rating_stars) }}
+                                    </div>
+                                </div>
+
+                                <div class="card-block">
+                                    <h4>Why this restaurant was recommended</h4>
+                                    {% if item.reasons %}
+                                        <ul class="reason-list">
+                                            {% for reason in item.reasons %}
+                                                <li>{{ reason }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p class="muted">No recommendation reasons available.</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="card-block">
+                                    <h4>Evidence Snippet</h4>
+                                    <p class="snippet">
+                                        {{ item.snippet if item.snippet else "No review snippet available." }}
+                                    </p>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', path='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+env/
+venv/
+.venv/
+
+# Model artifacts (large binary files)
+model/
+*.joblib
+*.npz
+*.pkl
+
+# Large data files
+w_review_train.csv
+test_file.csv
+food_dictionary.txt
+labeled_queries_by_algo.txt
+labeled_queries_by_judges.txt
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Archives
+*.rar
+*.zip
+
+# Claude
+.claude/
